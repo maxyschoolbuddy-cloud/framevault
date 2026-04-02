@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>FrameVault — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080810;--surface:#0f0f1a;--card:#13131f;--border:rgba(255,255,255,0.06);--text:#f0eff8;--muted:#7a79a0;--a1:#7c5cfc;--grad:linear-gradient(135deg,#7c5cfc,#e05cfc);--sw:220px;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;}
+.sb{width:var(--sw);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:50;}
+.sb-logo{padding:24px 20px 16px;border-bottom:1px solid var(--border);}
+.sb-logo-txt{font-family:'Playfair Display',serif;font-size:19px;font-weight:900;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.sb-admin{font-size:11px;color:#ff8080;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-top:3px;}
+.sb-nav{flex:1;padding:14px 10px;display:flex;flex-direction:column;gap:3px;}
+.ni{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--muted);text-decoration:none;font-size:13.5px;font-weight:500;transition:all .2s;cursor:pointer;border:none;background:none;width:100%;font-family:'DM Sans',sans-serif;}
+.ni:hover{background:rgba(255,255,255,.05);color:var(--text);}
+.ni.active{background:rgba(124,92,252,.15);color:var(--a1);}
+.ni .ic{font-size:15px;width:20px;text-align:center;}
+.sb-foot{padding:12px 10px;border-top:1px solid var(--border);}
+.main{margin-left:var(--sw);flex:1;}
+.topbar{padding:18px 28px;border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:0;z-index:40;}
+.tb-title{font-family:'Playfair Display',serif;font-size:21px;font-weight:800;}
+.content{padding:28px;}
+.panel{display:none;}.panel.on{display:block;}
+/* STATS */
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:24px;}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:18px;}
+.sc-n{font-family:'Playfair Display',serif;font-size:28px;font-weight:800;margin-bottom:3px;}
+.sc-l{font-size:12px;color:var(--muted);}
+/* TABLE */
+.tc{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.th{padding:16px 22px;border-bottom:1px solid var(--border);font-size:14px;font-weight:600;display:flex;justify-content:space-between;align-items:center;}
+table{width:100%;border-collapse:collapse;}
+th{padding:10px 18px;text-align:left;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);}
+td{padding:12px 18px;font-size:13px;border-bottom:1px solid rgba(255,255,255,.03);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,.015);}
+.bdg{display:inline-block;padding:3px 11px;border-radius:100px;font-size:11px;font-weight:600;}
+.ba{background:rgba(80,255,150,.1);color:#80ffaa;border:1px solid rgba(80,255,150,.2);}
+.bp{background:rgba(245,200,66,.1);color:#f5c842;border:1px solid rgba(245,200,66,.2);}
+.bs{background:rgba(124,92,252,.12);color:#a88bff;}
+.bbt{padding:5px 12px;border-radius:7px;font-size:11px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;border:none;transition:all .2s;}
+.bap{background:rgba(80,255,150,.12);color:#80ffaa;border:1px solid rgba(80,255,150,.2);}
+.bap:hover{background:rgba(80,255,150,.22);}
+.brj{background:rgba(255,80,80,.1);color:#ff8080;border:1px solid rgba(255,80,80,.18);}
+.brj:hover{background:rgba(255,80,80,.2);}
+.bsu{background:rgba(255,80,80,.1);color:#ff8080;border:1px solid rgba(255,80,80,.18);}
+.sl{color:var(--a1);text-decoration:none;font-size:11px;}
+.sl:hover{text-decoration:underline;}
+.si{width:18px;height:18px;border:2px solid var(--border);border-top-color:var(--a1);border-radius:50%;animation:spin .8s linear infinite;display:inline-block;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.search{padding:9px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;outline:none;width:220px;}
+.empty{padding:36px;text-align:center;color:var(--muted);font-size:13px;}
+@media(max-width:900px){.sb{display:none;}.main{margin-left:0;}.sg{grid-template-columns:repeat(2,1fr);}.tc{overflow-x:auto;}}
+</style>
+</head>
+<body>
+<aside class="sb">
+  <div class="sb-logo"><div class="sb-logo-txt">FrameVault</div><div class="sb-admin">🔑 Admin</div></div>
+  <nav class="sb-nav">
+    <button class="ni active" id="tab-ov" onclick="go('overview',this)"><span class="ic">📊</span>Overview</button>
+    <button class="ni" id="tab-py" onclick="go('payments',this)"><span class="ic">💳</span>ການຊຳລະ</button>
+    <button class="ni" id="tab-us" onclick="go('users',this)"><span class="ic">👥</span>ຜູ້ໃຊ້</button>
+  </nav>
+  <div class="sb-foot">
+    <button class="ni" onclick="logout()" style="color:#ff7070;width:100%"><span class="ic">🚪</span>ອອກ</button>
+  </div>
+</aside>
+<div class="main">
+  <div class="topbar"><div class="tb-title">🔑 Admin Panel</div></div>
+  <div class="content">
+    <div class="panel on" id="panel-overview">
+      <div class="sg">
+        <div class="sc"><div class="sc-n" id="st-u">—</div><div class="sc-l">ຜູ້ໃຊ້ທັງໝົດ</div></div>
+        <div class="sc"><div class="sc-n" id="st-a">—</div><div class="sc-l">Active</div></div>
+        <div class="sc"><div class="sc-n" id="st-p">—</div><div class="sc-l">ລໍຖ້າ Activate</div></div>
+        <div class="sc"><div class="sc-n" id="st-s">—</div><div class="sc-l">Slip ໃໝ່</div></div>
+      </div>
+      <div class="tc"><div class="th">Slip ລໍຖ້າກວດ</div><div id="ov-pay"><div style="padding:28px;text-align:center"><div class="si"></div></div></div></div>
+    </div>
+    <div class="panel" id="panel-payments">
+      <div class="tc"><div class="th">ການຊຳລະທັງໝົດ <input class="search" type="text" placeholder="ຄົ້ນຫາ..." oninput="filterPay(this.value)"></div><div id="pay-tbl"><div style="padding:28px;text-align:center"><div class="si"></div></div></div></div>
+    </div>
+    <div class="panel" id="panel-users">
+      <div class="tc"><div class="th">ຜູ້ໃຊ້ທັງໝົດ <input class="search" type="text" placeholder="ຄົ້ນຫາ..." oninput="filterUsers(this.value)"></div><div id="usr-tbl"><div style="padding:28px;text-align:center"><div class="si"></div></div></div></div>
+    </div>
+  </div>
+</div>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const sb = createClient('https://vuhjmwnxbvzppcoklgir.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ1aGptd254YnZ6cHBjb2tsZ2lyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5OTM2NzAsImV4cCI6MjA5MDU2OTY3MH0.ijlH_tjBZm4irxrq-FXfIKIKdwZJTdTzaYbTPrpd928');
+const PL={starter:10737418240,pro:32212254720,studio:85899345920};
+let allU=[],allP=[];
+function fmt(b){if(b<1073741824)return(b/1048576).toFixed(0)+' MB';return(b/1073741824).toFixed(1)+' GB';}
+function fd(ts){if(!ts)return'—';return new Date(ts).toLocaleDateString('lo-LA');}
+
+window.logout=async()=>{await sb.auth.signOut();location.href='login.html';}
+
+window.go=(tab,el)=>{
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  document.getElementById('panel-'+tab).classList.add('on');
+  el.classList.add('active');
+};
+
+window.approvePay=async(pid,uid,plan)=>{
+  if(!confirm('Approve ແລະ Activate Plan?'))return;
+  await sb.from('payments').update({status:'approved',approved_at:new Date().toISOString()}).eq('id',pid);
+  await sb.from('profiles').update({plan_status:'active',plan,storage_limit:PL[plan]||PL.starter}).eq('id',uid);
+  load();
+};
+window.rejectPay=async(pid)=>{if(!confirm('Reject Slip ນີ້?'))return;await sb.from('payments').update({status:'rejected'}).eq('id',pid);load();};
+window.activateUser=async(uid,plan)=>{if(!confirm('Activate User?'))return;await sb.from('profiles').update({plan_status:'active',storage_limit:PL[plan]||PL.starter}).eq('id',uid);load();};
+window.suspendUser=async(uid)=>{if(!confirm('Suspend User?'))return;await sb.from('profiles').update({plan_status:'suspended'}).eq('id',uid);load();};
+
+window.filterPay=q=>{const f=allP.filter(p=>(p.studio_name||'').toLowerCase().includes(q.toLowerCase())||(p.email||'').toLowerCase().includes(q.toLowerCase()));renderPay(f);};
+window.filterUsers=q=>{const f=allU.filter(u=>(u.studio_name||'').toLowerCase().includes(q.toLowerCase())||(u.email||'').toLowerCase().includes(q.toLowerCase()));renderUsers(f);};
+
+function renderPay(pays,lim){
+  const data=lim?pays.slice(0,lim):pays;
+  const el=document.getElementById(lim?'ov-pay':'pay-tbl');
+  if(!data.length){el.innerHTML='<div class="empty">ບໍ່ມີລາຍການ</div>';return;}
+  el.innerHTML=`<table><thead><tr><th>Studio</th><th>Plan</th><th>Slip</th><th>ວັນທີ</th><th>Status</th><th>Action</th></tr></thead><tbody>${
+    data.map(p=>`<tr>
+      <td><div>${p.studio_name||'—'}</div><div style="font-size:11px;color:var(--muted)">${p.email||''}</div></td>
+      <td><span class="bdg bs">${(p.plan||'starter').toUpperCase()}</span></td>
+      <td><a class="sl" href="${p.slip_url||'#'}" target="_blank">🧾 ເບິ່ງ</a></td>
+      <td style="color:var(--muted)">${fd(p.created_at)}</td>
+      <td><span class="bdg ${p.status==='approved'?'ba':'bp'}">${p.status==='approved'?'✅ OK':p.status==='rejected'?'❌ Reject':'⏳ Pending'}</span></td>
+      <td style="display:flex;gap:5px">${p.status==='pending'?`<button class="bbt bap" onclick="approvePay('${p.id}','${p.uid}','${p.plan||'starter'}')">✅</button><button class="bbt brj" onclick="rejectPay('${p.id}')">❌</button>`:'—'}</td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+function renderUsers(users){
+  document.getElementById('usr-tbl').innerHTML=`<table><thead><tr><th>Studio</th><th>Plan</th><th>Status</th><th>Storage</th><th>ວັນທີ</th><th>Action</th></tr></thead><tbody>${
+    users.map(u=>`<tr>
+      <td><div>${u.studio_name||'—'}</div><div style="font-size:11px;color:var(--muted)">${u.email||''}</div></td>
+      <td><span class="bdg bs">${(u.plan||'starter').toUpperCase()}</span></td>
+      <td><span class="bdg ${u.plan_status==='active'?'ba':'bp'}">${u.plan_status==='active'?'✅ Active':'⏳ Pending'}</span></td>
+      <td style="font-size:12px;color:var(--muted)">${fmt(u.storage_used||0)} / ${fmt(u.storage_limit||0)}</td>
+      <td style="color:var(--muted);font-size:12px">${fd(u.created_at)}</td>
+      <td style="display:flex;gap:5px">
+        ${u.plan_status!=='active'?`<button class="bbt bap" onclick="activateUser('${u.id}','${u.plan||'starter'}')">✅ Activate</button>`:''}
+        <button class="bbt bsu" onclick="suspendUser('${u.id}')">🚫</button>
+      </td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+async function load(){
+  const [{data:users},{data:pays}]=await Promise.all([
+    sb.from('profiles').select('*').neq('role','admin').order('created_at',{ascending:false}),
+    sb.from('payments').select('*').order('created_at',{ascending:false})
+  ]);
+  allU=users||[]; allP=pays||[];
+  const pending=allP.filter(p=>p.status==='pending');
+  document.getElementById('st-u').textContent=allU.length;
+  document.getElementById('st-a').textContent=allU.filter(u=>u.plan_status==='active').length;
+  document.getElementById('st-p').textContent=allU.filter(u=>u.plan_status==='pending').length;
+  document.getElementById('st-s').textContent=pending.length;
+  renderPay(pending,10);
+  renderPay(allP);
+  renderUsers(allU);
+}
+
+const {data:{session}}=await sb.auth.getSession();
+if(!session){location.href='login.html';}
+const {data:me}=await sb.from('profiles').select('role').eq('id',session.user.id).single();
+if(me?.role!=='admin'){location.href='dashboard.html';}
+load();
+</script>
+</body>
+</html>
